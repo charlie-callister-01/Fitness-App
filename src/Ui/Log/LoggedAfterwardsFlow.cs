@@ -50,7 +50,7 @@ public sealed class LoggedAfterwardsFlow(AppData data, SaveFailureNotice notice)
 
         var outcome = await WriteAsync(workoutId, w => WorkoutFinishing.LoggedAfterwards(w, date, today));
         Message = outcome.Refusal;
-        if (outcome.IsCommitted)
+        if (outcome.IsSaved)
         {
             Open = false;
             Redated?.Invoke();

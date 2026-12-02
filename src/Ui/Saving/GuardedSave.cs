@@ -20,12 +20,24 @@ public enum SaveStatus
     /// <summary>The record to change is no longer there; the failure notice says so.</summary>
     Gone,
 
-    /// <summary>Nothing was committed because a rule refused the change or there was nothing to change.</summary>
+    /// <summary>The work's rule refused the change: nothing was committed, and the result carries the message for the caller to show. It is not a failure, so the notice is left alone.</summary>
+    Refused,
+
+    /// <summary>Nothing was committed because there was nothing to change.</summary>
     NothingToSave,
 }
 
 /// <summary>What a guarded save came to. <see cref="Commit"/> is the commit's result when one was attempted.</summary>
 public sealed record SaveResult(SaveStatus Status, CommitResult? Commit = null)
+{
+    public bool IsSaved => Status == SaveStatus.Saved;
+}
+
+/// <summary>
+/// What a guarded save that carries a value came to: <see cref="Value"/> is set only when saved, and <see cref="Refusal"/> only when the
+/// work refused the change.
+/// </summary>
+public sealed record SaveResult<T>(SaveStatus Status, CommitResult? Commit = null, T? Value = default, string? Refusal = null)
 {
     public bool IsSaved => Status == SaveStatus.Saved;
 }
@@ -47,6 +59,30 @@ public abstract record SaveWork
     internal sealed record GoneWork(string Message) : SaveWork;
 
     internal sealed record NoWork : SaveWork;
+}
+
+/// <summary>What the work run under the guard did when it hands back a value: a commit plus the value, a refusal, a record that has disappeared, or nothing.</summary>
+public abstract record SaveWork<T>
+{
+    /// <summary>The work committed a change: the commit's result plus <paramref name="value"/>, which the caller gets when it was saved.</summary>
+    public static SaveWork<T> Committed(CommitResult result, T value) => new CommitWork(result, value);
+
+    /// <summary>A rule refused the change: nothing is saved, the notice is left alone and <paramref name="message"/> goes back to the caller to show.</summary>
+    public static SaveWork<T> Refused(string message) => new RefusedWork(message);
+
+    /// <summary>The record to change is gone: <paramref name="message"/> goes to the failure notice and nothing is saved.</summary>
+    public static SaveWork<T> Gone(string message) => new GoneWork(message);
+
+    /// <summary>No commit was needed or allowed.</summary>
+    public static SaveWork<T> None { get; } = new NoWork();
+
+    internal sealed record CommitWork(CommitResult Result, T Value) : SaveWork<T>;
+
+    internal sealed record RefusedWork(string Message) : SaveWork<T>;
+
+    internal sealed record GoneWork(string Message) : SaveWork<T>;
+
+    internal sealed record NoWork : SaveWork<T>;
 }
 
 /// <summary>
@@ -82,14 +118,31 @@ public sealed class GuardedSave(AppData data, SaveFailureNotice notice)
     /// </summary>
     public async Task<SaveResult> RunAsync(Func<Task<SaveWork>> work, bool requireWrite = true)
     {
+        var result = await RunAsync(
+            async () => await work() switch
+            {
+                SaveWork.CommitWork commit => SaveWork<Unit>.Committed(commit.Result, default),
+                SaveWork.GoneWork gone => SaveWork<Unit>.Gone(gone.Message),
+                _ => SaveWork<Unit>.None,
+            },
+            requireWrite);
+        return new SaveResult(result.Status, result.Commit);
+    }
+
+    /// <summary>
+    /// Runs <paramref name="work"/> under the guard and hands back its value or refusal in the result. Busy and read-only win before the
+    /// work runs; the commit's outcome goes to the failure notice, but a refusal does not.
+    /// </summary>
+    public async Task<SaveResult<T>> RunAsync<T>(Func<Task<SaveWork<T>>> work, bool requireWrite = true)
+    {
         if (IsBusy)
         {
-            return new SaveResult(SaveStatus.Busy);
+            return new SaveResult<T>(SaveStatus.Busy);
         }
 
         if (requireWrite && !CanWrite)
         {
-            return new SaveResult(SaveStatus.ReadOnly);
+            return new SaveResult<T>(SaveStatus.ReadOnly);
         }
 
         IsBusy = true;
@@ -98,14 +151,18 @@ public sealed class GuardedSave(AppData data, SaveFailureNotice notice)
         {
             switch (await work())
             {
-                case SaveWork.CommitWork commit:
+                case SaveWork<T>.CommitWork commit:
                     notice.Report(commit.Result);
-                    return new SaveResult(commit.Result is CommitResult.Committed ? SaveStatus.Saved : SaveStatus.Failed, commit.Result);
-                case SaveWork.GoneWork gone:
+                    return commit.Result is CommitResult.Committed
+                        ? new SaveResult<T>(SaveStatus.Saved, commit.Result, commit.Value)
+                        : new SaveResult<T>(SaveStatus.Failed, commit.Result);
+                case SaveWork<T>.RefusedWork refused:
+                    return new SaveResult<T>(SaveStatus.Refused, Refusal: refused.Message);
+                case SaveWork<T>.GoneWork gone:
                     notice.ReportMessage(gone.Message);
-                    return new SaveResult(SaveStatus.Gone);
+                    return new SaveResult<T>(SaveStatus.Gone);
                 default:
-                    return new SaveResult(SaveStatus.NothingToSave);
+                    return new SaveResult<T>(SaveStatus.NothingToSave);
             }
         }
         finally

@@ -31,7 +31,7 @@ public sealed class WorkoutWriterTests
 
         var outcome = await writer.EditAsync("w-now", _ => EditResult.Refused("Not allowed."));
 
-        Assert.False(outcome.IsCommitted);
+        Assert.Equal(SaveStatus.Refused, outcome.Status);
         Assert.Equal("Not allowed.", outcome.Refusal);
         Assert.Null(data.Snapshot.Workouts.Single().EndedAt);
         Assert.Null(notice.Message);
@@ -42,11 +42,11 @@ public sealed class WorkoutWriterTests
     {
         var data = await OpenSeededAsync(plan: Plan(), workouts: InProgress("w-now"));
         var writer = new WorkoutWriter(data, new GuardedSave(data, new SaveFailureNotice()));
-        await data.CommitAsync(Change.Put(data.Snapshot.Workouts.Single() with { EndedAt = Now }));
+        await data.CommitAsync(Change.Put(data.Snapshot.Workouts.Single() with { LoggedAfterwards = true }));
 
-        var outcome = await writer.EditAsync("w-now", w => w.EndedAt is null ? EditResult.Changed(w) : EditResult.Refused("Already finished."));
+        var outcome = await writer.EditAsync("w-now", w => !w.LoggedAfterwards ? EditResult.Changed(w) : EditResult.Refused("Already re-dated."));
 
-        Assert.Equal("Already finished.", outcome.Refusal);
+        Assert.Equal("Already re-dated.", outcome.Refusal);
     }
 
     [Fact]
@@ -57,7 +57,8 @@ public sealed class WorkoutWriterTests
 
         var outcome = await writer.EditAsync("w-now", w => EditResult.Changed(w with { EndedAt = Now }));
 
-        Assert.True(outcome.IsCommitted);
+        Assert.True(outcome.IsSaved);
+        Assert.Equal(Now, outcome.Value?.EndedAt);
         Assert.Null(outcome.Refusal);
         Assert.Equal(Now, data.Snapshot.Workouts.Single().EndedAt);
     }
@@ -74,5 +75,39 @@ public sealed class WorkoutWriterTests
         Assert.True(result.IsSaved);
         Assert.Equal(Now, data.Snapshot.Workouts.Single().EndedAt);
         Assert.Null(notice.Message);
+    }
+
+    [Fact]
+    public async Task Editing_a_finished_workout_says_it_is_no_longer_there_and_saves_nothing()
+    {
+        var data = await OpenSeededAsync(plan: Plan(), workouts: InProgress("w-now"));
+        var notice = new SaveFailureNotice();
+        var writer = new WorkoutWriter(data, new GuardedSave(data, notice));
+        await data.CommitAsync(Change.Put(data.Snapshot.Workouts.Single() with { EndedAt = Now }));
+        var edits = 0;
+
+        var result = await writer.EditAsync("w-now", w =>
+        {
+            edits++;
+            return EditResult.Changed(w with { LoggedAfterwards = true });
+        });
+
+        Assert.Equal(SaveStatus.Gone, result.Status);
+        Assert.Contains("no longer open", notice.Message);
+        Assert.Equal(0, edits);
+        Assert.False(data.Snapshot.Workouts.Single().LoggedAfterwards);
+    }
+
+    [Fact]
+    public async Task A_finished_workout_can_still_be_edited_when_the_edit_says_it_answers_a_just_finished_one()
+    {
+        var data = await OpenSeededAsync(plan: Plan(), workouts: InProgress("w-now"));
+        var writer = new WorkoutWriter(data, new GuardedSave(data, new SaveFailureNotice()));
+        await data.CommitAsync(Change.Put(data.Snapshot.Workouts.Single() with { EndedAt = Now }));
+
+        var result = await writer.EditAsync("w-now", w => EditResult.Changed(w with { LoggedAfterwards = true }), allowFinished: true);
+
+        Assert.True(result.IsSaved);
+        Assert.True(data.Snapshot.Workouts.Single().LoggedAfterwards);
     }
 }

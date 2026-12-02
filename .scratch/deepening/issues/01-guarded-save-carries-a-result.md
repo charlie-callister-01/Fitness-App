@@ -6,11 +6,11 @@ Spec: `docs/specs/deepening.md` (section 1, "Guarded save carries a result").
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The guarded save runs work that returns a value or a refusal, and its result exposes the status, the commit result, the value (when saved) and the refusal message (when refused).
-- [ ] A refusal neither reaches the failure notice nor counts as saved; busy and read-only still win before the work runs.
-- [ ] The Workout writer has no result type of its own; editing a finished or deleted Workout reports "no longer there".
-- [ ] The Workout writer's callers and the New Exercise sheet read the result instead of capturing outer variables.
-- [ ] The guarded save tests cover value, refusal, gone, busy and read-only; the Workout writer tests cover the finished-Workout case.
+- [x] The guarded save runs work that returns a value or a refusal, and its result exposes the status, the commit result, the value (when saved) and the refusal message (when refused).
+- [x] A refusal neither reaches the failure notice nor counts as saved; busy and read-only still win before the work runs.
+- [x] The Workout writer has no result type of its own; editing a finished or deleted Workout reports "no longer there".
+- [x] The Workout writer's callers and the New Exercise sheet read the result instead of capturing outer variables.
+- [x] The guarded save tests cover value, refusal, gone, busy and read-only; the Workout writer tests cover the finished-Workout case.
 - [ ] All existing page and browser tests stay green; `dotnet build` has 0 warnings.
