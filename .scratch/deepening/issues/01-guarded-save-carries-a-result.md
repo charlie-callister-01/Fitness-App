@@ -16,3 +16,7 @@ Spec: `docs/specs/deepening.md` (section 1, "Guarded save carries a result").
 - [x] The Workout writer's callers and the New Exercise sheet read the result instead of capturing outer variables.
 - [x] The guarded save tests cover value, refusal, gone, busy and read-only; the Workout writer tests cover the finished-Workout case.
 - [ ] All existing page and browser tests stay green; `dotnet build` has 0 warnings.
+
+## Check
+
+From the repo root: `dotnet build` (0 warnings) and `dotnet test` (all projects green). Browser tests (`-p:RunBrowserTests=true`) need the Playwright Chromium installed.
