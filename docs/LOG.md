@@ -2,7 +2,7 @@
 
 One line per session, newest first, written by `/end-session`.
 
-## 2026-12-02: Ran /improve-codebase-architecture on the hot spots (Workout log, Home, Plan editor, saving); specced Deepening (candidates 1–5) and ticketed it into 9 tickets on feature/deepening.
+## 2026-12-02: Implemented Deepening ticket 01 (guarded save carries a result: SaveResult<T>/SaveWork<T> with a Refused status; Workout writer reads only open Workouts, Pain check gets AnswerPainCheckAsync); code-reviewed on both axes and applied the fixes; explainer added; PR #36 open. Browser tests not run (no Playwright Chromium here).
 
 ## 2026-11-23: Grilled, specced and ticketed Hardening (B11, 9 tickets); built tickets 01–07 in parallel (whole-app browser host + fixture, token contrast test, axe on every screen, rem text scaling + 360 px overflow, left rail + Home two columns, h1/sheet focus, shared live region), applied code-review and thermo-nuclear fixes (REFACTOR 15–21), and opened PR #34. PRs #34.
 
