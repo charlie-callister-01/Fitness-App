@@ -99,15 +99,29 @@ public sealed class WorkoutWriterTests
     }
 
     [Fact]
-    public async Task A_finished_workout_can_still_be_edited_when_the_edit_says_it_answers_a_just_finished_one()
+    public async Task The_Pain_check_path_finds_a_finished_workout_while_the_normal_edit_path_does_not()
     {
         var data = await OpenSeededAsync(plan: Plan(), workouts: InProgress("w-now"));
         var writer = new WorkoutWriter(data, new GuardedSave(data, new SaveFailureNotice()));
         await data.CommitAsync(Change.Put(data.Snapshot.Workouts.Single() with { EndedAt = Now }));
 
-        var result = await writer.EditAsync("w-now", w => EditResult.Changed(w with { LoggedAfterwards = true }), allowFinished: true);
+        var result = await writer.AnswerPainCheckAsync("w-now", w => EditResult.Changed(w with { LoggedAfterwards = true }));
 
         Assert.True(result.IsSaved);
         Assert.True(data.Snapshot.Workouts.Single().LoggedAfterwards);
+    }
+
+    [Fact]
+    public async Task The_Pain_check_path_says_it_is_no_longer_open_when_the_workout_is_gone()
+    {
+        var data = await OpenSeededAsync(plan: Plan(), workouts: InProgress("w-now"));
+        var notice = new SaveFailureNotice();
+        var writer = new WorkoutWriter(data, new GuardedSave(data, notice));
+        await data.CommitAsync(Change.Delete(RecordKind.Workout, "w-now"));
+
+        var result = await writer.AnswerPainCheckAsync("w-now", w => EditResult.Changed(w));
+
+        Assert.Equal(SaveStatus.Gone, result.Status);
+        Assert.Contains("no longer open", notice.Message);
     }
 }

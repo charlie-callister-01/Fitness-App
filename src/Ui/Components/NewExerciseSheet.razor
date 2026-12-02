@@ -156,9 +156,9 @@
             }
         });
 
-        if (result.Status == SaveStatus.Refused)
+        if (result.Refusal is { } refusal)
         {
-            _message = result.Refusal;
+            _message = refusal;
         }
 
         if (result.Value is not { } added)

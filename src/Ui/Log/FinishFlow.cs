@@ -105,10 +105,9 @@ public sealed class FinishFlow(AppData data, SaveFailureNotice notice, IClock cl
         PainMessage = null;
         if (answer is not PainAnswer.Skipped)
         {
-            var outcome = await WriteAsync(workoutId, w => answer is PainAnswer.Yes yes
+            var outcome = await WritePainCheckAsync(workoutId, w => answer is PainAnswer.Yes yes
                 ? WorkoutFinishing.WithPainReported(w, yes.Areas, yes.Severity, yes.ExerciseId, PainNote.Compose(yes.Side, yes.Note), ids)
-                : EditResult.Changed(WorkoutFinishing.WithPainNone(w, ids)),
-                allowFinished: true);
+                : EditResult.Changed(WorkoutFinishing.WithPainNone(w, ids)));
             if (!outcome.IsSaved)
             {
                 PainMessage = outcome.Refusal;

@@ -8,6 +8,8 @@ Spec: `docs/specs/deepening.md` (section 1, "Guarded save carries a result").
 
 **Status:** resolved
 
+**Notes:** The last box's page tests and build pass; only the browser tests remain unrun (Playwright Chromium is not installed on the dev machine).
+
 - [x] The guarded save runs work that returns a value or a refusal, and its result exposes the status, the commit result, the value (when saved) and the refusal message (when refused).
 - [x] A refusal neither reaches the failure notice nor counts as saved; busy and read-only still win before the work runs.
 - [x] The Workout writer has no result type of its own; editing a finished or deleted Workout reports "no longer there".
