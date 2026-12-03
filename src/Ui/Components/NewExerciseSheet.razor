@@ -135,8 +135,7 @@
     private async Task AddAsync()
     {
         _message = null;
-        Exercise? added = null;
-        await _save.RunAsync(async () =>
+        var result = await _save.RunAsync(async () =>
         {
             var tags = new ExerciseTags(Words(_muscles), Words(_equipment), Words(_patterns));
             switch (NewExerciseRules.Create(_name, _kind, tags, _cue, Data.Snapshot.Exercises, Ids))
@@ -149,17 +148,20 @@
                     }
 
                     var commit = await Data.CommitAsync(changes);
-                    added = commit is CommitResult.Committed ? valid.Exercise : null;
-                    return SaveWork.Committed(commit);
+                    return SaveWork<Exercise>.Committed(commit, valid.Exercise);
                 case NewExerciseResult.Invalid invalid:
-                    _message = invalid.Message;
-                    return SaveWork.None;
+                    return SaveWork<Exercise>.Refused(invalid.Message);
                 default:
-                    return SaveWork.None;
+                    return SaveWork<Exercise>.None;
             }
         });
 
-        if (added is null)
+        if (result.Refusal is { } refusal)
+        {
+            _message = refusal;
+        }
+
+        if (result.Value is not { } added)
         {
             return;
         }

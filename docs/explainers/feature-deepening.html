@@ -1,0 +1,225 @@
+<title>Guarded Save Result</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column, a sticky section index on wide screens, diagrams in scroll boxes. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1b211d; --muted: #5b665f; --line: #d9ded9;
+  --accent: #1f7a5a; --accent-soft: #dcefe6; --warn: #a35a00; --warn-soft: #fbecd6;
+  --code-bg: #eef1ee;
+  --display: "Space Grotesk", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --surface: #1a201d; --fg: #e4ebe6; --muted: #9aa8a0; --line: #2c3531;
+  --accent: #5fc79c; --accent-soft: #1d3a2e; --warn: #f0b062; --warn-soft: #3a2c18; --code-bg: #1f2623; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --surface: #1a201d; --fg: #e4ebe6; --muted: #9aa8a0; --line: #2c3531;
+  --accent: #5fc79c; --accent-soft: #1d3a2e; --warn: #f0b062; --warn-soft: #3a2c18; --code-bg: #1f2623; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+.wrap { max-width: 50rem; margin: 0 auto; padding-block: 2.5rem 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: grid; gap: .5rem; margin-bottom: 2rem; }
+.eyebrow { font: 500 .78rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(1.9rem, 5vw, 2.6rem)/1.1 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 600 1.4rem/1.25 var(--display); margin: 2.75rem 0 .75rem; text-wrap: balance; }
+h3 { font: 600 1.05rem/1.3 var(--display); margin: 1.5rem 0 .4rem; }
+p, li { max-width: 65ch; }
+.meta { color: var(--muted); font-size: .92rem; }
+code { font: .88em var(--mono); background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+pre { font: .85rem/1.5 var(--mono); background: var(--code-bg); padding: 1rem; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+.short { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 1rem 1.25rem; border-radius: 6px; }
+.short p { margin: .35rem 0; }
+.ba { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.ba > div { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1.1rem; }
+.ba h3 { margin-top: 0; }
+.tag { display: inline-block; font: 500 .72rem/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: .3em .55em; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 .8rem var(--display); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.scroll { overflow-x: auto; }
+figure { margin: 1.25rem 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: .5rem; }
+svg text { font-family: var(--body); fill: var(--fg); }
+svg .muted { fill: var(--muted); }
+svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+svg .box.hot { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+svg .arrow { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+svg .arrow.hot { stroke: var(--accent); stroke-width: 2; }
+svg .life { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 4; }
+svg .mono { font-family: var(--mono); font-size: 12px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Fitness-App · Deepening ticket 01 · feature/deepening</span>
+  <h1>Guarded save carries a result</h1>
+  <p class="meta">Commits <code>92141a1</code> (ticket), <code>be146a5</code> (review fixes), <code>eb4dde5</code> (ticket Check). Spec: <code>docs/specs/deepening.md</code> §1.</p>
+</header>
+
+<section class="short" aria-label="The short version">
+  <p><strong>The short version.</strong> Every screen in the app saves through one gatekeeper, the guarded save. Until now it could only say <em>how</em> a save went, so callers smuggled the saved thing and any refusal message out through outer variables.</p>
+  <p>Now the guarded save hands back one result: the status, the saved value, or the refusal message. A refusal is its own status and never trips the red failure notice.</p>
+  <p>This matters because the next Deepening tickets (Backup and Import, starting a Workout, the Workout log module) all build on this one result shape.</p>
+</section>
+
+<h2>What changed, in plain terms</h2>
+<p>For you using the app, almost nothing should look different. That is the point: this is a reshaping underneath. The visible differences are small and deliberate.</p>
+<div class="ba">
+  <div>
+    <h3>Before</h3>
+    <ul>
+      <li>Re-dating a Workout ("logged afterwards") that had been finished in another window did nothing when you tapped Save or Undo. No message.</li>
+      <li>Editing a Workout that had already been finished elsewhere could still try to save to it.</li>
+      <li>A rule saying "no" (for example a future date, or a duplicate Exercise name) and "nothing to change" were the same thing inside the save.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>After</h3>
+    <ul>
+      <li>Both cases show "That Workout is no longer open, so nothing was saved."</li>
+      <li>Edits only go to an open Workout. The one exception is the Pain check, which is asked just after you finish, so it has its own path.</li>
+      <li>A refusal is its own outcome. Its message goes where the screen shows it (the sheet, the Finish panel), never to the failure notice.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Why it was done this way</h2>
+<h3>One result instead of captured variables</h3>
+<p>Before, a caller wrote something like <code>Exercise? added = null;</code>, then set it from inside the work it passed to the guard, and read it afterwards. That works, but the guard can't see or police it: a value could leak out even when the commit failed. Now the work returns a <code>SaveWork&lt;T&gt;</code>, and the guard turns it into a <code>SaveResult&lt;T&gt;</code> where the value exists <em>only</em> when the save succeeded.</p>
+<pre><code>var result = await save.RunAsync(async () =&gt;
+    rules says no  ? SaveWork&lt;Exercise&gt;.Refused(message)
+  : record missing ? SaveWork&lt;Exercise&gt;.Gone(message)
+  : SaveWork&lt;Exercise&gt;.Committed(await data.CommitAsync(changes), exercise));
+
+if (result.Refusal is { } refusal) _message = refusal;
+if (result.Value is { } added) { /* use it */ }</code></pre>
+
+<h3>Invalid states can't be built</h3>
+<p><code>SaveResult&lt;T&gt;</code> has a private constructor and one factory per status (<code>Saved</code>, <code>Failed</code>, <code>Refused</code>, <code>Gone</code>, <code>NothingToSave</code>, <code>Busy</code>, <code>ReadOnly</code>). So "refused, but with a value" or "saved, with a refusal" can't be written. This came from the code review, applying the project standard "make invalid states hard to represent".</p>
+
+<h3>The Pain check gets its own method, not a switch</h3>
+<p>The ticket says the Workout writer's lookup must find only an <em>open</em> Workout. But the Pain check is answered after Finish has already set the end time. The first version solved this with an <code>allowFinished</code> true/false argument. The review rejected that ("no special cases bolted into existing flows"), so the writer now has two named entry points over one private helper:</p>
+<div class="scroll"><table>
+  <thead><tr><th>Method</th><th>Finds</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>WorkoutWriter.EditAsync</code> / <code>ChangeAsync</code></td><td>An open Workout only</td><td>Workout log edits, Finish, Logged afterwards</td></tr>
+    <tr><td><code>WorkoutWriter.AnswerPainCheckAsync</code></td><td>Any existing Workout, finished or not</td><td>The Pain check in <code>FinishFlow</code></td></tr>
+  </tbody>
+</table></div>
+
+<h3>Alternatives not taken</h3>
+<ul>
+  <li><strong>Replace the old non-generic <code>SaveResult</code>/<code>SaveWork</code> now.</strong> The spec says they stay so Home, Week and the Custom workout draft keep working until ticket 03. The old <code>RunAsync</code> now just translates into the new one. Both are logged as items 22 and 23 in <code>docs/REFACTOR.md</code> to retire later.</li>
+  <li><strong>Change the message to the spec's "no longer there".</strong> Kept the existing "no longer open" wording, which predates this ticket, so behaviour stays as it is.</li>
+</ul>
+
+<h2>How it fits the wider system</h2>
+<p>The guarded save is the single doorway from any screen to storage (<code>AppData.CommitAsync</code>). It stops a second tap while saving (busy), stops a read-only window, reports commit failures to the failure notice, and now carries a value or a refusal back. Changed parts are highlighted.</p>
+<figure>
+  <div class="scroll">
+  <svg viewBox="0 0 720 330" width="720" role="img" aria-labelledby="d1t d1d">
+    <title id="d1t">Where the guarded save sits</title>
+    <desc id="d1d">Screens and flows call the Workout writer or the guarded save directly; the guarded save calls AppData to commit and the failure notice to report. GuardedSave, WorkoutWriter, the Workout log flows and the New Exercise sheet are changed.</desc>
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker>
+      <marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+    </defs>
+    <text x="20" y="22" class="muted" font-size="12">SCREENS AND FLOWS (src/Ui)</text>
+    <rect class="box hot" x="20" y="34" width="190" height="52" rx="6"/><text x="115" y="56" text-anchor="middle" font-size="13" font-weight="600">FinishFlow</text><text x="115" y="74" text-anchor="middle" class="muted" font-size="11">Finish + Pain check</text>
+    <rect class="box hot" x="20" y="98" width="190" height="52" rx="6"/><text x="115" y="120" text-anchor="middle" font-size="13" font-weight="600">LoggedAfterwardsFlow</text><text x="115" y="138" text-anchor="middle" class="muted" font-size="11">re-date, undo</text>
+    <rect class="box hot" x="20" y="162" width="190" height="52" rx="6"/><text x="115" y="184" text-anchor="middle" font-size="13" font-weight="600">NewExerciseSheet</text><text x="115" y="202" text-anchor="middle" class="muted" font-size="11">reads Value / Refusal</text>
+    <rect class="box" x="20" y="226" width="190" height="52" rx="6"/><text x="115" y="248" text-anchor="middle" font-size="13" font-weight="600">Home, Week, Draft</text><text x="115" y="266" text-anchor="middle" class="muted" font-size="11">unchanged until ticket 03</text>
+
+    <rect class="box hot" x="265" y="66" width="180" height="72" rx="6"/><text x="355" y="92" text-anchor="middle" font-size="13" font-weight="600">WorkoutWriter</text><text x="355" y="110" text-anchor="middle" class="mono muted">EditAsync (open only)</text><text x="355" y="126" text-anchor="middle" class="mono muted">AnswerPainCheckAsync</text>
+
+    <rect class="box hot" x="500" y="120" width="200" height="88" rx="6"/><text x="600" y="146" text-anchor="middle" font-size="13" font-weight="600">GuardedSave</text><text x="600" y="166" text-anchor="middle" class="mono muted">RunAsync&lt;T&gt; → SaveResult&lt;T&gt;</text><text x="600" y="184" text-anchor="middle" class="mono muted">RunAsync (old, delegates)</text>
+
+    <rect class="box" x="500" y="246" width="95" height="52" rx="6"/><text x="547" y="276" text-anchor="middle" font-size="12" font-weight="600">AppData</text>
+    <rect class="box" x="605" y="246" width="95" height="52" rx="6"/><text x="652" y="270" text-anchor="middle" font-size="12" font-weight="600">Failure</text><text x="652" y="286" text-anchor="middle" font-size="12" font-weight="600">notice</text>
+
+    <path class="arrow hot" d="M210 60 H240 V95 H263" marker-end="url(#ahh)"/>
+    <path class="arrow hot" d="M210 124 H240 V110 H263" marker-end="url(#ahh)"/>
+    <path class="arrow hot" d="M445 102 H475 V150 H498" marker-end="url(#ahh)"/>
+    <path class="arrow hot" d="M210 188 H498" marker-end="url(#ahh)"/>
+    <path class="arrow" d="M210 252 H470 V196 H498" marker-end="url(#ah)"/>
+    <path class="arrow" d="M547 208 V244" marker-end="url(#ah)"/>
+    <path class="arrow" d="M652 208 V244" marker-end="url(#ah)"/>
+    <text x="560" y="232" class="muted" font-size="10">commit</text>
+    <text x="660" y="232" class="muted" font-size="10">failed / gone</text>
+  </svg>
+  </div>
+  <figcaption>Highlighted: changed in this PR. Refusals travel back up the green arrows to the screen; only failures and "gone" go to the failure notice.</figcaption>
+</figure>
+
+<h3>What happens on one save</h3>
+<figure>
+  <div class="scroll">
+  <svg viewBox="0 0 720 390" width="720" role="img" aria-labelledby="d2t d2d">
+    <title id="d2t">Sequence of a guarded save with a result</title>
+    <desc id="d2d">The screen calls RunAsync with work. The guard returns Busy or ReadOnly before running work. Otherwise the work looks up the Workout; missing or finished gives Gone and the notice reports it; a rule refusal returns Refused straight to the screen; otherwise the work commits and the guard returns Saved with the value or Failed.</desc>
+    <text x="90" y="24" text-anchor="middle" font-size="13" font-weight="600">Screen / flow</text>
+    <text x="300" y="24" text-anchor="middle" font-size="13" font-weight="600">GuardedSave</text>
+    <text x="490" y="24" text-anchor="middle" font-size="13" font-weight="600">Work (writer)</text>
+    <text x="650" y="24" text-anchor="middle" font-size="13" font-weight="600">Notice</text>
+    <line class="life" x1="90" y1="34" x2="90" y2="380"/><line class="life" x1="300" y1="34" x2="300" y2="380"/><line class="life" x1="490" y1="34" x2="490" y2="380"/><line class="life" x1="650" y1="34" x2="650" y2="380"/>
+
+    <path class="arrow" d="M90 60 H298" marker-end="url(#ah)"/><text x="195" y="54" text-anchor="middle" class="mono">RunAsync(work)</text>
+    <path class="arrow" d="M300 92 H92" marker-end="url(#ah)"/><text x="195" y="86" text-anchor="middle" class="muted" font-size="12">Busy / ReadOnly (work never runs)</text>
+
+    <path class="arrow" d="M300 126 H488" marker-end="url(#ah)"/><text x="395" y="120" text-anchor="middle" class="muted" font-size="12">run work</text>
+    <rect class="box hot" x="430" y="138" width="120" height="30" rx="4"/><text x="490" y="158" text-anchor="middle" font-size="11">find open Workout</text>
+
+    <path class="arrow" d="M490 190 H302" marker-end="url(#ah)"/><text x="395" y="184" text-anchor="middle" class="mono">Gone(msg)</text>
+    <path class="arrow" d="M300 204 H648" marker-end="url(#ah)"/><text x="560" y="198" text-anchor="middle" class="muted" font-size="11">"no longer open"</text>
+    <path class="arrow" d="M300 218 H92" marker-end="url(#ah)"/><text x="195" y="232" text-anchor="middle" class="mono">SaveResult.Gone</text>
+
+    <path class="arrow hot" d="M490 262 H302" marker-end="url(#ahh)"/><text x="395" y="256" text-anchor="middle" class="mono">Refused(msg)</text>
+    <path class="arrow hot" d="M300 276 H92" marker-end="url(#ahh)"/><text x="195" y="292" text-anchor="middle" class="mono">Refused + message</text>
+    <text x="560" y="276" text-anchor="middle" class="muted" font-size="11">(notice untouched)</text>
+
+    <path class="arrow" d="M490 326 H302" marker-end="url(#ah)"/><text x="395" y="320" text-anchor="middle" class="mono">Committed(commit, value)</text>
+    <path class="arrow" d="M300 340 H648" marker-end="url(#ah)"/><text x="560" y="334" text-anchor="middle" class="muted" font-size="11">report commit</text>
+    <path class="arrow hot" d="M300 356 H92" marker-end="url(#ahh)"/><text x="195" y="372" text-anchor="middle" class="mono">Saved(value) or Failed</text>
+  </svg>
+  </div>
+  <figcaption>The three ways out of the work. Green is new: the refusal path, and the value riding back on a successful save.</figcaption>
+</figure>
+
+<h2>How to test and use it</h2>
+<p>From the Fitness-App repo root:</p>
+<pre><code>dotnet build      # expect: 0 Warning(s), 0 Error(s)
+dotnet test       # expect every project "Passed!"</code></pre>
+<p>Result on this branch (2 Dec 2026):</p>
+<div class="scroll"><table>
+  <thead><tr><th>Project</th><th>Passed</th><th>Note</th></tr></thead>
+  <tbody style="font-variant-numeric: tabular-nums">
+    <tr><td>Core.Tests</td><td>1,691</td><td></td></tr>
+    <tr><td>Ui.Tests</td><td>926</td><td>+12 new: guard value / refusal / gone / busy / read-only, writer finished-Workout and Pain check paths, Logged afterwards message</td></tr>
+    <tr><td>Web.Tests</td><td>40</td><td></td></tr>
+    <tr><td>LegacyConverter.Tests</td><td>46</td><td></td></tr>
+    <tr><td>Web.BrowserTests</td><td>not run</td><td><span class="tag warn">open</span> needs Playwright Chromium; run with <code>dotnet test -p:RunBrowserTests=true</code></td></tr>
+  </tbody>
+</table></div>
+<p>A failure looks like a <code>Failed!</code> line naming the project, or any warning from <code>dotnet build</code> (warnings are errors here).</p>
+<h3>By hand on the phone</h3>
+<ul>
+  <li>Add a New Exercise with a name that already exists: the sheet shows the refusal and stays open; no red failure notice.</li>
+  <li>Finish a Workout, answer the Pain check: it saves as before.</li>
+  <li>Open a Workout in two tabs, finish it in one, then re-date it ("logged afterwards") in the other: you now see "That Workout is no longer open, so nothing was saved."</li>
+</ul>
+
+<h2>Next steps</h2>
+<ul>
+  <li><strong>Browser tests</strong> for this branch still need a run on a machine with Playwright Chromium (the last acceptance box on ticket 01).</li>
+  <li><strong>Deepening frontier</strong>, unblocked by this ticket: 02 Backup and Import through the guard, 03 starting a Workout, 04 Workout log module editing, 06 Plan draft settings and Tracks, 08 Sheet model and shared weigh-in.</li>
+  <li><strong>Clean-ups logged</strong> in <code>docs/REFACTOR.md</code> (items 22, 23): retire the old non-generic save types and the pass-through <code>RunAsync</code> once every caller has moved.</li>
+  <li><strong>Ticket 05</strong> (Workout log finishing) is where the Pain check's separate path should be revisited, and where <code>WorkoutSavingFlow</code> goes away.</li>
+</ul>
+</div>

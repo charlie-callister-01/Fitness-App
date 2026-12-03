@@ -41,5 +41,10 @@ public abstract class WorkoutSavingFlow
     protected void RaiseChanged() => Changed?.Invoke();
 
     /// <summary>Saves the edit (see <see cref="WorkoutWriter.EditAsync"/>) under the guard; <see cref="Saving"/> is true while it runs.</summary>
-    protected Task<WriteOutcome> WriteAsync(string workoutId, Func<Workout, EditResult> edit) => _writer.EditAsync(workoutId, edit);
+    protected Task<SaveResult<Workout>> WriteAsync(string workoutId, Func<Workout, EditResult> edit) =>
+        _writer.EditAsync(workoutId, edit);
+
+    /// <summary>Saves the Pain check's answer (see <see cref="WorkoutWriter.AnswerPainCheckAsync"/>), which finds a Workout that has just been finished.</summary>
+    protected Task<SaveResult<Workout>> WritePainCheckAsync(string workoutId, Func<Workout, EditResult> edit) =>
+        _writer.AnswerPainCheckAsync(workoutId, edit);
 }

@@ -149,4 +149,116 @@ public sealed class GuardedSaveTests
         Assert.Equal(SaveStatus.Failed, result.Status);
         Assert.NotNull(notice.Message);
     }
+
+    [Fact]
+    public async Task Work_that_commits_hands_back_its_value_with_the_commit_result()
+    {
+        var (data, _) = await OpenAsync();
+
+        var result = await new GuardedSave(data, new SaveFailureNotice()).RunAsync(async () =>
+            SaveWork<string>.Committed(await data.CommitAsync(Weight("wi-1")), "the value"));
+
+        Assert.Equal(SaveStatus.Saved, result.Status);
+        Assert.True(result.IsSaved);
+        Assert.Equal("the value", result.Value);
+        Assert.IsType<CommitResult.Committed>(result.Commit);
+        Assert.Null(result.Refusal);
+    }
+
+    [Fact]
+    public async Task A_failed_commit_with_a_value_reports_failed_and_hides_the_value()
+    {
+        var (data, store) = await OpenAsync();
+        var notice = new SaveFailureNotice();
+        store.FailAllWrites(StoreFailureKind.StorageFull);
+
+        var result = await new GuardedSave(data, notice).RunAsync(async () =>
+            SaveWork<string>.Committed(await data.CommitAsync(Weight("wi-1")), "the value"));
+
+        Assert.Equal(SaveStatus.Failed, result.Status);
+        Assert.False(result.IsSaved);
+        Assert.Null(result.Value);
+        Assert.NotNull(notice.Message);
+    }
+
+    [Fact]
+    public async Task A_refusal_carries_its_message_and_is_neither_saved_nor_a_failure_notice()
+    {
+        var (data, _) = await OpenAsync();
+        var notice = new SaveFailureNotice();
+        notice.ReportMessage("An earlier failure.");
+
+        var result = await new GuardedSave(data, notice).RunAsync(() => Task.FromResult(SaveWork<string>.Refused("Not allowed.")));
+
+        Assert.Equal(SaveStatus.Refused, result.Status);
+        Assert.False(result.IsSaved);
+        Assert.Equal("Not allowed.", result.Refusal);
+        Assert.Null(result.Value);
+        Assert.Equal("An earlier failure.", notice.Message);
+        Assert.Empty(data.Snapshot.WeighIns);
+    }
+
+    [Fact]
+    public async Task A_gone_record_with_a_value_type_reports_gone_through_the_notice()
+    {
+        var (data, _) = await OpenAsync();
+        var notice = new SaveFailureNotice();
+
+        var result = await new GuardedSave(data, notice).RunAsync(() => Task.FromResult(SaveWork<string>.Gone("Gone.")));
+
+        Assert.Equal(SaveStatus.Gone, result.Status);
+        Assert.Equal("Gone.", notice.Message);
+        Assert.Null(result.Value);
+    }
+
+    [Fact]
+    public async Task Work_that_returns_nothing_with_a_value_type_is_nothing_to_save()
+    {
+        var (data, _) = await OpenAsync();
+
+        var result = await new GuardedSave(data, new SaveFailureNotice()).RunAsync(() => Task.FromResult(SaveWork<string>.None));
+
+        Assert.Equal(SaveStatus.NothingToSave, result.Status);
+    }
+
+    [Fact]
+    public async Task A_read_only_window_refuses_valued_work_before_it_runs()
+    {
+        var (data, _) = await OpenAsync(new InMemoryStorageEnvironment { WriterLock = WriterLockResult.HeldElsewhere });
+        var runs = 0;
+
+        var result = await new GuardedSave(data, new SaveFailureNotice()).RunAsync(() =>
+        {
+            runs++;
+            return Task.FromResult(SaveWork<string>.Refused("x"));
+        });
+
+        Assert.Equal(SaveStatus.ReadOnly, result.Status);
+        Assert.Equal(0, runs);
+    }
+
+    [Fact]
+    public async Task A_second_valued_request_while_one_is_saving_is_busy_and_does_not_run()
+    {
+        var (data, _) = await OpenAsync();
+        var save = new GuardedSave(data, new SaveFailureNotice());
+        var release = new TaskCompletionSource();
+        var runs = 0;
+
+        var first = save.RunAsync(async () =>
+        {
+            await release.Task;
+            return SaveWork<int>.Committed(await data.CommitAsync(Weight("wi-1")), 7);
+        });
+        var second = await save.RunAsync(() =>
+        {
+            runs++;
+            return Task.FromResult(SaveWork<int>.Refused("x"));
+        });
+
+        Assert.Equal(SaveStatus.Busy, second.Status);
+        Assert.Equal(0, runs);
+        release.SetResult();
+        Assert.Equal(7, (await first).Value);
+    }
 }
