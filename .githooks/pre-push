@@ -1,0 +1,99 @@
+#!/bin/sh
+# pre-push: two checks on the commits being pushed.
+#
+# 1. Guarded branch: refuse a push to it unless every pushed commit touches only folders
+#    listed in the main_paths_file setting (default: no file, no exceptions).
+#    Guarded branch: origin/HEAD, else main_branch from docs/agents/workflow-settings.md,
+#    else main. main_paths_file: folder prefixes, one per line, # comments, relative to the
+#    repo root.
+# 2. Private terms, only when the private_terms_check setting is on (default off): refuse a
+#    push whose new commits mention a term in the deny-list. The deny-list is $PRIVATE_TERMS,
+#    else ../home/private-terms.txt (home is a sibling of this repo); no file, no check, so
+#    teammates, CI and machines without home are unaffected. One term per line, matched as
+#    plain text, ignoring case; blank lines and lines starting with # are skipped. Checks
+#    each new commit's message and its added lines (file paths included).
+#
+# Settings are `- key: value` lines in docs/agents/workflow-settings.md; a missing file or
+# key means the default.
+# Turn on once per clone: git config core.hooksPath .githooks
+# Skip once, after checking the hit is harmless: git push --no-verify
+
+# Not in a work tree (git could not say): nothing to guard, same as pre-commit.
+root=$(git rev-parse --show-toplevel) || exit 0
+settings="$root/docs/agents/workflow-settings.md"
+tab=$(printf '\t')
+# Value after the colon: spaces or a tab allowed, backticks stripped, cut at the first space or #.
+setting() { tr -d '\r' < "$settings" 2> /dev/null | sed -n "s/^- $1:[ $tab]*\([^ $tab#]*\).*/\1/p" | head -n 1 | tr -d '`'; }
+
+guard=$(git symbolic-ref --short -q refs/remotes/origin/HEAD 2> /dev/null)
+guard=${guard#origin/}
+[ -n "$guard" ] || guard=$(setting main_branch)
+guard=${guard:-main}
+
+list=$(setting main_paths_file)
+allowed=
+[ -n "$list" ] && allowed=$(tr -d '\r' < "$root/$list" 2> /dev/null | sed 's/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//' | awk 'NF { if (substr($0, length($0)) != "/") $0 = $0 "/"; print }')
+
+terms_file=
+patterns=$(mktemp) || exit 1
+found=$(mktemp) || exit 1
+badmain=$(mktemp) || exit 1
+trap 'rm -f "$patterns" "$found" "$badmain"' EXIT
+if [ "$(setting private_terms_check)" = on ]; then
+  terms_file=${PRIVATE_TERMS:-"$root/../home/private-terms.txt"}
+  if [ -f "$terms_file" ]; then
+    tr -d '\r' < "$terms_file" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
+      | grep -v -e '^$' -e '^#' > "$patterns"
+  fi
+fi
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac   # branch deletion
+  # Guarded ref, unless this push creates it (remote sha all zeros: first push of main to a
+  # new or empty remote). Creating the branch doesn't change one that exists, so the guard
+  # has nothing to protect; the private-terms check below still runs.
+  guarded=
+  if [ "$remote_ref" = "refs/heads/$guard" ]; then
+    case "$remote_sha" in *[!0]*) guarded=1 ;; esac
+  fi
+  # Nothing to check for this ref: skip the commit walk.
+  [ -n "$guarded" ] || [ -s "$patterns" ] || continue
+  # Known remote tip: commits since it. New branch, or a tip this clone
+  # hasn't fetched: commits no remote-tracking branch has.
+  if git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    commits=$(git rev-list "$remote_sha..$local_sha")
+  else
+    commits=$(git rev-list "$local_sha" --not --remotes)
+  fi
+  for c in $commits; do
+    short=$(git rev-parse --short "$c")
+    if [ -n "$guarded" ]; then
+      git diff-tree -r --root --no-commit-id --name-only --no-renames -z "$c" | tr '\0' '\n' | awk -v list="$allowed" -v s="$short" '
+        BEGIN { n = split(list, a, "\n") }
+        NF { for (i = 1; i <= n; i++) if (a[i] != "" && index($0, a[i]) == 1) next; print "  " s ": " $0 }' >> "$badmain"
+    fi
+    [ -s "$patterns" ] || continue
+    { git log -1 --format=%B "$c"
+      git show --format= --unified=0 "$c" | grep -E '^(\+|diff --git )'
+    } | grep -F -i -f "$patterns" | sed "s/^/  $short: /" >> "$found"
+  done
+done
+
+status=0
+if [ -s "$badmain" ]; then
+  if [ -n "$allowed" ]; then
+    echo "pre-push: refusing to push to $guard; only $(printf '%s' "$allowed" | tr '\n' ' ' | sed 's/ $//; s/ /, /g') may change there. Outside them:" >&2
+  else
+    echo "pre-push: refusing to push to $guard. Changed:" >&2
+  fi
+  head -20 "$badmain" >&2
+  echo "Make a feature/, fix/ or chore/ branch first, and push that." >&2
+  status=1
+fi
+if [ -s "$found" ]; then
+  echo "pre-push: private terms found in the commits being pushed ($terms_file):" >&2
+  head -20 "$found" >&2
+  echo "Fix the commits (amend or rebase), or push with --no-verify if a hit is harmless." >&2
+  status=1
+fi
+exit $status
