@@ -15,6 +15,7 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 ## Repo
 
 - main_branch: main
+- private_terms_check: on
 - branch_prefixes: feature/, fix/, chore/, throwaway/, research/
 - commit_format: type(scope): message
 - test_command: dotnet test

@@ -1,0 +1,41 @@
+#!/bin/sh
+# pre-commit: refuse a commit on the guarded branch unless every staged path is under a
+# folder listed in the main_paths_file setting (default: no file, no exceptions).
+#
+# Guarded branch: origin/HEAD (git's own answer), else main_branch from
+# docs/agents/workflow-settings.md, else main. A detached HEAD and other branches pass.
+# Settings are `- key: value` lines in that file; a missing file or key means the default.
+# main_paths_file: a file of folder prefixes, one per line, # comments, relative to the repo root.
+# Turn on once per clone: git config core.hooksPath .githooks
+# Skip once: git commit --no-verify
+
+branch=$(git symbolic-ref --short -q HEAD) || exit 0
+# Not in a work tree (git could not say): nothing to guard, same as pre-push.
+top=$(git rev-parse --show-toplevel) || exit 0
+settings="$top/docs/agents/workflow-settings.md"
+tab=$(printf '\t')
+# Value after the colon: spaces or a tab allowed, backticks stripped, cut at the first space or #.
+setting() { tr -d '\r' < "$settings" 2> /dev/null | sed -n "s/^- $1:[ $tab]*\([^ $tab#]*\).*/\1/p" | head -n 1 | tr -d '`'; }
+
+guard=$(git symbolic-ref --short -q refs/remotes/origin/HEAD 2> /dev/null)
+guard=${guard#origin/}
+[ -n "$guard" ] || guard=$(setting main_branch)
+guard=${guard:-main}
+[ "$branch" = "$guard" ] || exit 0
+
+list=$(setting main_paths_file)
+allowed=
+[ -n "$list" ] && allowed=$(tr -d '\r' < "$top/$list" 2> /dev/null | sed 's/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//' | awk 'NF { if (substr($0, length($0)) != "/") $0 = $0 "/"; print }')
+bad=$(git diff --cached --name-only --no-renames -z | tr '\0' '\n' | awk -v list="$allowed" '
+  BEGIN { n = split(list, a, "\n") }
+  { for (i = 1; i <= n; i++) if (a[i] != "" && index($0, a[i]) == 1) next; print "  " $0 }')
+[ -n "$bad" ] || exit 0
+
+if [ -n "$allowed" ]; then
+  echo "pre-commit: refusing to commit to $guard; only $(printf '%s' "$allowed" | tr '\n' ' ' | sed 's/ $//; s/ /, /g') may change there. Staged outside them:" >&2
+else
+  echo "pre-commit: refusing to commit to $guard. Staged:" >&2
+fi
+echo "$bad" >&2
+echo "Make a feature/, fix/ or chore/ branch first." >&2
+exit 1
