@@ -8,6 +8,7 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 - owner: Charlie
 - preset: full
 - platform: github
+- agents: claude                      # the agents this project expects (claude, codex, ...), comma-separated
 - workflow_version: 61d2625
 - workflow_track: beta
 - workflow_repo: C:\Users\calli\source\repos\Workflow
