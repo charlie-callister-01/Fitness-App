@@ -9,7 +9,7 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 - preset: full
 - platform: github
 - agents: claude                      # the agents this project expects (claude, codex, ...), comma-separated
-- workflow_version: 61d2625
+- workflow_version: 80c0453
 - workflow_repo: C:\Users\calli\source\repos\Workflow
 
 ## Repo
