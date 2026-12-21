@@ -3,8 +3,8 @@
 A standalone fitness tracking app replacing the owner's Obsidian/Dataview system (goal: HYROX London Doubles, 24 Apr 2027). Not a learning project: the owner wants it built quickly and well. The owner works in C# professionally. Phone-first, single user for now, possibly released later.
 
 ## Start here
-1. `/start-session`: fetches, checks the branch is current, reads `docs/STATUS.md` and the files listed in `docs/HANDOFF.md`. Do not re-derive state from git.
-2. Docs: `docs/README.md` (index), `GLOSSARY.md` (use terms exactly: Session vs Workout, Track, etc.), `docs/build-plan.md` (stages and order), `docs/specs/<stage>.md` (stage specs), `docs/adr/` (decisions), `docs/grilling-log.md`.
+1. `/start-session`: one `session-facts` call (branch, open PRs, the session note's next step). Do not re-derive state from git. `/save-session` before a `/clear`.
+2. Need the plan? `docs/PLAN.md`. Terms? `GLOSSARY.md` (use terms exactly: Session vs Workout, Track, etc.). A phase? Only `docs/phases/P-NN.md`. Full doc index: `docs/README.md`.
 3. Workflow settings: `docs/agents/workflow-settings.md` (preset `full`, platform `github`).
 
 ## Solution map
@@ -14,14 +14,17 @@ A standalone fitness tracking app replacing the owner's Obsidian/Dataview system
 ## Commands (run from repo root)
 - Build/test: `dotnet build` (must stay at 0 warnings) and `dotnet test`.
 - CI: `.github/workflows/ci.yml` on PRs; `.github/workflows/browser-tests.yml`; `.github/workflows/deploy.yml` deploys `main` to GitHub Pages.
-- Open PRs only with `/ship`.
+- Open PRs only with `/open-pr`.
 
 ## Workflow (preset: full)
-- Branch `feature/<name>`, `chore/` or `fix/` (`throwaway/`, `research/`); never commit to `main`. Commits: `type(scope): message` (stage ticket commits such as `A4.5: ticket NN <title>` remain allowed where a stage specifies them).
-- **Normal stage:** `/mattpocock-skills:to-spec` (`docs/specs/<stage>.md`) -> `/mattpocock-skills:to-tickets` (`.scratch/<stage>/issues/`, ~150-200k tokens per ticket; split anything bigger) -> `/mattpocock-skills:implement` sequentially, one implementer at a time (`implement-spec` only if the owner approves) -> `/mattpocock-skills:code-review` (always this exact skill, not the built-in `/code-review`) -> `/thermo-nuclear-code-quality-review` (findings to `docs/REFACTOR.md`, applied to C#) -> size check & fixes -> `/ship` -> `/end-session`.
+- Branch `feature/<name>`, `chore/` or `fix/` (`throwaway/`, `research/`); never commit to `main`. Commits: `type(scope): message`.
+- A spec or ticket isn't finished until it has a `Check:` line, when `verify.check_line` is `required`. Subagent briefs: `docs/agents/briefs.md`.
+- **Normal change:** `/mattpocock-skills:grill-with-docs` -> `/mattpocock-skills:to-spec` + `/mattpocock-skills:to-tickets` (`workspace/pNN-<slug>/`, spec line in the phase file, ~150-200k tokens per ticket; split anything bigger) -> `/mattpocock-skills:implement-spec` by default, but ask the owner first (usage may be low; else `/mattpocock-skills:implement` ticket by ticket, one implementer at a time; project override of the preset) -> `/mattpocock-skills:code-review` (always this exact skill, not the built-in `/code-review`) -> size check & fixes -> `/open-pr` -> `/end-session`.
 - **Size check after review:** estimate fix work (lines to read or change x ~12 tokens + ~20k). Over 160k: suggest a fix spec; over 200k: make one.
-- **Fast lane:** docs, config or fixes under ~30 lines skip spec and tickets: branch, change, `/ship`.
-- **Grilling** (when new features need it; initial product grill is complete): run `/mattpocock-skills:grill-with-docs` in three stages in order (**1. Usage and experience** -> **2. Practical** -> **3. Technical**), keeping questions extensive and one at a time; record terms in `GLOSSARY.md` and decisions in `docs/adr/`.
+- **Fast lane:** docs, config or fixes under ~30 lines skip grilling, spec and tickets: branch, change, `/open-pr`.
+- **Phases are sliced as you go:** a short Specs list in `docs/phases/P-NN.md` (`next` / `planned` / `done` / `dropped`, plus `fix:` lines); only the `next` spec is detailed.
+- **End of phase:** `/thermo-nuclear-code-quality-review` over the phase diff -> `docs/REFACTOR.md`, applied to C#; archive `workspace/pNN-*`; branch sweep (`/end-session`).
+- **Grilling** (when new features need it; initial product grill is complete): run `/mattpocock-skills:grill-with-docs` in three rounds in order (**1. Usage and experience** -> **2. Practical** -> **3. Technical**), keeping questions extensive and one at a time; record terms in `GLOSSARY.md` and decisions in `docs/adr/`.
 
 ## Context discipline
 - Don't read whole large files or build output. Grep first, read ranges.

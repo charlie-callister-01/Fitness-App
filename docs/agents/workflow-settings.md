@@ -8,14 +8,15 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 - owner: Charlie
 - preset: full
 - platform: github
-- workflow_version: 61d2625
-- workflow_track: beta
+- agents: claude                      # the agents this project expects (claude, codex, ...), comma-separated
+- workflow_version: 80c0453
 - workflow_repo: C:\Users\calli\source\repos\Workflow
 
 ## Repo
 
 - main_branch: main
 - private_terms_check: on
+- private_terms_file: ../home/private-terms.txt
 - branch_prefixes: feature/, fix/, chore/, throwaway/, research/
 - commit_format: type(scope): message
 - test_command: dotnet test
@@ -23,12 +24,13 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 
 ## State files (presets full and fast-lane)
 
-- status_file: docs/STATUS.md
-- handoff_file: docs/HANDOFF.md
 - log_file: docs/LOG.md
-- plan_file: docs/build-plan.md
-- spec_folder: .scratch/<stage>/
+- ideas_file: workspace/ideas.md
+- plan_file: docs/PLAN.md
+- phase_file: docs/phases/P-NN.md
+- spec_folder: workspace/pNN-<slug>/
 - refactor_backlog: docs/REFACTOR.md
+- explainer_dir: docs/explainers/
 
 ## Platform
 

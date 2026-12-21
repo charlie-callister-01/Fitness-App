@@ -1,17 +1,23 @@
 #!/bin/sh
 # pre-push: two checks on the commits being pushed.
 #
-# 1. Guarded branch: refuse a push to it unless every pushed commit touches only folders
-#    listed in the main_paths_file setting (default: no file, no exceptions).
-#    Guarded branch: origin/HEAD, else main_branch from docs/agents/workflow-settings.md,
-#    else main. main_paths_file: folder prefixes, one per line, # comments, relative to the
-#    repo root.
+# 1. Guarded branch: refuse a push to it unless every pushed commit changes only paths
+#    the allow-list permits (policy.sh check; default: no allow-list, no exceptions). Merge commits are read with --cc.
+#    Guarded branch: policy.sh guarded-branch (origin/HEAD, else the main_branch setting, else
+#    main, else master); none found: the push is refused. The allow-list: folders, exact files,
+#    append-only entries; see skills/settings/README.md.
 # 2. Private terms, only when the private_terms_check setting is on (default off): refuse a
 #    push whose new commits mention a term in the deny-list. The deny-list is $PRIVATE_TERMS,
-#    else ../home/private-terms.txt (home is a sibling of this repo); no file, no check, so
-#    teammates, CI and machines without home are unaffected. One term per line, matched as
+#    else the file named by the private_terms_file setting (no default; a relative path is from the repo root, for
+#    example ../home/private-terms.txt); no setting or no file, no check and one warning line on
+#    stderr (the push still goes ahead), so teammates, CI and machines without home are unaffected. One term per line, matched as
 #    plain text, ignoring case; blank lines and lines starting with # are skipped. Checks
-#    each new commit's message and its added lines (file paths included).
+#    each new commit's message and its added lines (file paths included; the paths of deleted
+#    files are not checked, so deleting a folder with a private name is not refused; a rename is checked by its new path).
+#    An `include <path>` line adds that file's terms: a relative path is from the folder of the
+#    file holding the line, an absolute or drive-letter path is used as is. Includes go one level
+#    only (an include line inside an included file is ignored, so no loop is possible); a missing
+#    included file is skipped with a note on stderr. An include line is never a term itself.
 #
 # Settings are `- key: value` lines in docs/agents/workflow-settings.md; a missing file or
 # key means the default.
@@ -20,30 +26,41 @@
 
 # Not in a work tree (git could not say): nothing to guard, same as pre-commit.
 root=$(git rev-parse --show-toplevel) || exit 0
-settings="$root/docs/agents/workflow-settings.md"
-tab=$(printf '\t')
-# Value after the colon: spaces or a tab allowed, backticks stripped, cut at the first space or #.
-setting() { tr -d '\r' < "$settings" 2> /dev/null | sed -n "s/^- $1:[ $tab]*\([^ $tab#]*\).*/\1/p" | head -n 1 | tr -d '`'; }
+. "$(dirname "$0")/policy.sh"   # settings reader, from this folder (installed with the hooks)
 
-guard=$(git symbolic-ref --short -q refs/remotes/origin/HEAD 2> /dev/null)
-guard=${guard#origin/}
-[ -n "$guard" ] || guard=$(setting main_branch)
-guard=${guard:-main}
+policy_load "$root"   # read the settings once; the lookups below reuse it
+guard=$(policy_guarded_branch "$root") || { echo "pre-push: refusing to push: $policy_none_msg." >&2; exit 1; }
 
-list=$(setting main_paths_file)
-allowed=
-[ -n "$list" ] && allowed=$(tr -d '\r' < "$root/$list" 2> /dev/null | sed 's/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//' | awk 'NF { if (substr($0, length($0)) != "/") $0 = $0 "/"; print }')
+allowed=$(policy_allowed_list "$root")
 
 terms_file=
 patterns=$(mktemp) || exit 1
 found=$(mktemp) || exit 1
 badmain=$(mktemp) || exit 1
-trap 'rm -f "$patterns" "$found" "$badmain"' EXIT
-if [ "$(setting private_terms_check)" = on ]; then
-  terms_file=${PRIVATE_TERMS:-"$root/../home/private-terms.txt"}
-  if [ -f "$terms_file" ]; then
-    tr -d '\r' < "$terms_file" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
-      | grep -v -e '^$' -e '^#' > "$patterns"
+includes=$(mktemp) || exit 1
+used=
+trap 'rm -f "$patterns" "$found" "$badmain" "$includes"' EXIT
+if [ "$(policy_get "$root" private_terms_check)" = on ]; then
+  terms_file=${PRIVATE_TERMS:-$(policy_get "$root" private_terms_file)}
+  case "$terms_file" in "" | /* | [A-Za-z]:*) ;; *) terms_file="$root/$terms_file" ;; esac
+  if [ -z "$terms_file" ]; then
+    echo "pre-push: warning: private_terms_check is on but no deny-list is set (\$PRIVATE_TERMS or the private_terms_file setting), so the check is skipped." >&2
+  elif [ ! -f "$terms_file" ]; then
+    echo "pre-push: warning: private_terms_check is on but the deny-list file was not found, so the check is skipped: $terms_file (\$PRIVATE_TERMS or the private_terms_file setting)." >&2
+  else
+    terms_clean() { tr -d '\r' < "$1" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+    terms_clean "$terms_file" | grep -v -e '^$' -e '^#' -e '^include[[:space:]]' > "$patterns"
+    terms_clean "$terms_file" | sed -n 's/^include[[:space:]][[:space:]]*//p' > "$includes"
+    while IFS= read -r inc || [ -n "$inc" ]; do
+      [ -n "$inc" ] || continue
+      case "$inc" in /* | [A-Za-z]:*) ;; *) inc="$(dirname "$terms_file")/$inc" ;; esac
+      if [ -f "$inc" ]; then
+        terms_clean "$inc" | grep -v -e '^$' -e '^#' -e '^include[[:space:]]' >> "$patterns"
+        used="$used, $inc"
+      else
+        echo "pre-push: included terms file not found, skipped: $inc" >&2
+      fi
+    done < "$includes"
   fi
 fi
 
@@ -68,13 +85,11 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   for c in $commits; do
     short=$(git rev-parse --short "$c")
     if [ -n "$guarded" ]; then
-      git diff-tree -r --root --no-commit-id --name-only --no-renames -z "$c" | tr '\0' '\n' | awk -v list="$allowed" -v s="$short" '
-        BEGIN { n = split(list, a, "\n") }
-        NF { for (i = 1; i <= n; i++) if (a[i] != "" && index($0, a[i]) == 1) next; print "  " s ": " $0 }' >> "$badmain"
+      policy_check "$root" "$c^" "$c" | sed "s/^/  $short: /" >> "$badmain"
     fi
     [ -s "$patterns" ] || continue
     { git log -1 --format=%B "$c"
-      git show --format= --unified=0 "$c" | grep -E '^(\+|diff --git )'
+      git show --no-color --no-renames --format= --unified=0 --diff-filter=d "$c" | grep -E '^(\+|diff --git )'
     } | grep -F -i -f "$patterns" | sed "s/^/  $short: /" >> "$found"
   done
 done
@@ -82,7 +97,7 @@ done
 status=0
 if [ -s "$badmain" ]; then
   if [ -n "$allowed" ]; then
-    echo "pre-push: refusing to push to $guard; only $(printf '%s' "$allowed" | tr '\n' ' ' | sed 's/ $//; s/ /, /g') may change there. Outside them:" >&2
+    echo "pre-push: refusing to push to $guard; only $allowed may change there. Outside them:" >&2
   else
     echo "pre-push: refusing to push to $guard. Changed:" >&2
   fi
@@ -91,7 +106,7 @@ if [ -s "$badmain" ]; then
   status=1
 fi
 if [ -s "$found" ]; then
-  echo "pre-push: private terms found in the commits being pushed ($terms_file):" >&2
+  echo "pre-push: private terms found in the commits being pushed ($terms_file$used):" >&2
   head -20 "$found" >&2
   echo "Fix the commits (amend or rebase), or push with --no-verify if a hit is harmless." >&2
   status=1
