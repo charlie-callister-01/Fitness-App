@@ -24,8 +24,6 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 
 ## State files (presets full and fast-lane)
 
-- status_file: docs/STATUS.md
-- handoff_file: docs/HANDOFF.md
 - log_file: docs/LOG.md
 - plan_file: docs/build-plan.md
 - spec_folder: .scratch/<stage>/

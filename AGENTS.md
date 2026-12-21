@@ -3,7 +3,7 @@
 A standalone fitness tracking app replacing the owner's Obsidian/Dataview system (goal: HYROX London Doubles, 24 Apr 2027). Not a learning project: the owner wants it built quickly and well. The owner works in C# professionally. Phone-first, single user for now, possibly released later.
 
 ## Start here
-1. `/start-session`: fetches, checks the branch is current, reads `docs/STATUS.md` and the files listed in `docs/HANDOFF.md`. Do not re-derive state from git.
+1. `/start-session`: fetches, checks the branch is current and gives the next step from the session note (`workspace/sessions/`) or `docs/LOG.md`.
 2. Docs: `docs/README.md` (index), `GLOSSARY.md` (use terms exactly: Session vs Workout, Track, etc.), `docs/build-plan.md` (stages and order), `docs/specs/<stage>.md` (stage specs), `docs/adr/` (decisions), `docs/grilling-log.md`.
 3. Workflow settings: `docs/agents/workflow-settings.md` (preset `full`, platform `github`).
 
