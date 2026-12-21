@@ -2,7 +2,7 @@
 
 One line per session, newest first, written by `/end-session`.
 
-## 2026-12-21: Refitted the workflow to toolbox 80c0453 (PR #38: seven migrations, owned files, toolbox phase layout with docs/PLAN.md and P-01..P-03, all specs moved to workspace/pNN-<slug>/, Opus audit then grilled fixes, /open-pr replaces /ship); fixed the NU1903 build break by bumping ASP.NET Core packages to 10.0.16 (PR #39). Both merged; next Deepening ticket 02.
+## 2026-12-21: Refitted the workflow to toolbox 80c0453 (PR #38: seven migrations, owned files, toolbox phase layout with docs/PLAN.md and P-01..P-03, all specs moved to workspace/pNN-<slug>/, Opus audit then grilled fixes, /open-pr replaces /ship); fixed the NU1903 build break by bumping ASP.NET Core packages to 10.0.16 (PR #39); retro findings routed to ideas (Workflow #195, home #40, workspace/ideas.md). Next Deepening ticket 02.
 
 ## 2026-12-02: Implemented Deepening ticket 01 (guarded save carries a result: SaveResult<T>/SaveWork<T> with a Refused status; Workout writer reads only open Workouts, Pain check gets AnswerPainCheckAsync); code-reviewed on both axes and applied the fixes; explainer added; PR #36 open. Browser tests not run (no Playwright Chromium here).
 
