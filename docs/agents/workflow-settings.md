@@ -26,7 +26,7 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 
 - log_file: docs/LOG.md
 - plan_file: docs/build-plan.md
-- spec_folder: .scratch/<stage>/
+- spec_folder: workspace/<stage>/
 - refactor_backlog: docs/REFACTOR.md
 
 ## Platform
