@@ -1,0 +1,7 @@
+.githooks/defaults.md owned 80c0453
+.githooks/parse.awk owned 80c0453
+.githooks/policy.sh owned 80c0453
+.githooks/pre-commit owned 80c0453
+.githooks/pre-push owned 80c0453
+docs/agents/platform.md owned 80c0453
+tools/Export-StandaloneHtml.ps1 owned 80c0453

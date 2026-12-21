@@ -26,8 +26,10 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 ## State files (presets full and fast-lane)
 
 - log_file: docs/LOG.md
-- plan_file: docs/build-plan.md
-- spec_folder: workspace/<stage>/
+- ideas_file: workspace/ideas.md
+- plan_file: docs/PLAN.md
+- phase_file: docs/phases/P-NN.md
+- spec_folder: workspace/pNN-<slug>/
 - refactor_backlog: docs/REFACTOR.md
 
 ## Platform
