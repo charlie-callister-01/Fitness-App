@@ -2,7 +2,7 @@
 
 The written definition of the app's data and its one JSON exchange format (the Backup, the LLM analysis Export and the Plan/Guide Import are all this same document). The code in `Core` matches this document; a conformance test parses the example below with the real reader, so the two cannot drift. Terms follow [`../GLOSSARY.md`](../GLOSSARY.md).
 
-**Status: format version 2 (stage A1 updated for stage A4.5 explicit Tracks; see [`specs/a4-5-tracks.md`](specs/a4-5-tracks.md)).** Every entity is specified, and every JSON example below is parsed by the real reader in the test suite.
+**Status: format version 2 (stage A1 updated for stage A4.5 explicit Tracks; see [`p01-a4-5-tracks/spec.md`](../workspace/archive/p01-a4-5-tracks/spec.md)).** Every entity is specified, and every JSON example below is parsed by the real reader in the test suite.
 
 ## Conventions
 

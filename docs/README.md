@@ -1,6 +1,6 @@
 # Fitness App: documentation index
 
-Start here in a new session via `/start-session`. Current state lives in [`STATUS.md`](STATUS.md) and [`HANDOFF.md`](HANDOFF.md); stage order and notes are in [`build-plan.md`](build-plan.md).
+Start here in a new session via `/start-session`. The next step comes from the session note in `workspace/sessions/` and [`LOG.md`](LOG.md); phases and their order are in [`PLAN.md`](PLAN.md).
 
 | Read this | For |
 |---|---|
@@ -8,7 +8,7 @@ Start here in a new session via `/start-session`. Current state lives in [`STATU
 | [`../GLOSSARY.md`](../GLOSSARY.md) | The domain language. Use these terms exactly |
 | [`product-brief.md`](product-brief.md) | What the app is, who it's for, how it should feel, features and rules |
 | [`technical-brief.md`](technical-brief.md) | Stack, solution layout, storage, data exchange, testing, hosting |
-| [`build-plan.md`](build-plan.md) | The two tracks, proposed stages, inputs still needed, the first step |
+| [`PLAN.md`](PLAN.md) | The phases and their state; each phase file `phases/P-NN.md` holds its goal, specs, inputs still needed and open items |
 | [`data-spec.md`](data-spec.md) | The written data spec: entities, fields, units, ID rules, JSON exchange format and versioning (formatVersion 2, updated in stage A4.5 for explicit Tracks) |
 | [`design-brief.md`](design-brief.md) | Self-contained brief to give the UI/UX design agent (requirements, constraints, and the design document and assets we want back) |
 | [`design/design-document.md`](design/design-document.md) | The design document (v1.0, complete): Themes, tokens, components, screens, flows; assets in `design/assets/` (manifest in `design/assets/README.md`) |
