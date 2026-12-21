@@ -17,6 +17,7 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 
 - main_branch: main
 - private_terms_check: on
+- private_terms_file: ../home/private-terms.txt
 - branch_prefixes: feature/, fix/, chore/, throwaway/, research/
 - commit_format: type(scope): message
 - test_command: dotnet test
