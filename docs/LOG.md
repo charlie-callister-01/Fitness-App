@@ -2,6 +2,8 @@
 
 One line per session, newest first, written by `/end-session`.
 
+## 2026-12-21: Refitted the workflow to toolbox 80c0453 (PR #38: seven migrations, owned files, toolbox phase layout with docs/PLAN.md and P-01..P-03, all specs moved to workspace/pNN-<slug>/, Opus audit then grilled fixes, /open-pr replaces /ship); fixed the NU1903 build break by bumping ASP.NET Core packages to 10.0.16 (PR #39). Both merged; next Deepening ticket 02.
+
 ## 2026-12-02: Implemented Deepening ticket 01 (guarded save carries a result: SaveResult<T>/SaveWork<T> with a Refused status; Workout writer reads only open Workouts, Pain check gets AnswerPainCheckAsync); code-reviewed on both axes and applied the fixes; explainer added; PR #36 open. Browser tests not run (no Playwright Chromium here).
 
 ## 2026-11-23: Grilled, specced and ticketed Hardening (B11, 9 tickets); built tickets 01–07 in parallel (whole-app browser host + fixture, token contrast test, axe on every screen, rem text scaling + 360 px overflow, left rail + Home two columns, h1/sheet focus, shared live region), applied code-review and thermo-nuclear fixes (REFACTOR 15–21), and opened PR #34. PRs #34.
