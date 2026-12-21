@@ -14,3 +14,7 @@ Spec: `workspace/p03-deepening/spec.md` (section 2, "One Workout log module").
 - [ ] The shared flow base class no longer exists, and the page has no logic beyond forwarding and rendering.
 - [ ] Workout log page tests now covered at the module are trimmed; bUnit keeps rendering and focus. The ticket lists what moved.
 - [ ] All remaining page and browser tests stay green; `dotnet build` has 0 warnings.
+
+## Check
+
+As the spec's Check (`../spec.md#check`).

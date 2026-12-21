@@ -12,3 +12,7 @@ Spec: `workspace/p03-deepening/spec.md` (section 4, "Plan draft in Core").
 - [ ] The Phases tab's code-behind only forwards to the Plan draft module.
 - [ ] Typing a week value that isn't a number on the Phases tab keeps the text and shows a message; a page test covers it.
 - [ ] All remaining page and browser tests stay green; `dotnet build` has 0 warnings.
+
+## Check
+
+As the spec's Check (`../spec.md#check`).

@@ -12,3 +12,7 @@ Spec: `workspace/p03-deepening/spec.md` (section 4, "Plan draft in Core").
 - [ ] The Ui edit state and settings form hold typed text only; no building or validation remains in Ui.
 - [ ] The Plan editor bUnit tests are trimmed to tab switching, Save and the dirty check where Core now covers the rule; the ticket lists what moved.
 - [ ] All remaining page and browser tests stay green; `dotnet build` has 0 warnings.
+
+## Check
+
+As the spec's Check (`../spec.md#check`).

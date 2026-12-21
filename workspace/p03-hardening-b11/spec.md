@@ -1,7 +1,6 @@
----
-labels: ready-for-agent
-stage: Hardening (B11)
----
+Status: ready-for-human
+Notes: tickets 01-07 resolved; 08-09 are owner work (device checks, after deploy).
+
 
 # Hardening (B11)
 

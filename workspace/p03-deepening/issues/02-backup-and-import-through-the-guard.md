@@ -13,3 +13,7 @@ Spec: `workspace/p03-deepening/spec.md` (section 1, last two bullets).
 - [ ] A test shows Backup is refused while a save is running, and one shows Import is refused while a save is running.
 - [ ] Backup and Import wording is unchanged (existing tests pass without wording edits).
 - [ ] All existing page and browser tests stay green; `dotnet build` has 0 warnings.
+
+## Check
+
+As the spec's Check (`../spec.md#check`).

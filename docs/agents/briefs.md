@@ -9,7 +9,7 @@ One template for every subagent the main chat spawns. Copy the brief, fill each 
 - **Shell (on Windows with Git Bash):** one foreground run per command; no sleep-polling of your own background runs; run only the affected test while iterating and the full suite once; no cosmetic fixes after green; no `python` (or any tool) unless the project's `AGENTS.md` or the machine's notes say it is installed.
 - **File content:** write it with the Write or Edit tool. Shell calls hold commands only, never a heredoc of file text.
 - **Git:** push the branch, open no PR (the main chat runs `/open-pr`), never `--no-verify`, never push `main`, never force-push.
-- **Shared plan files are not yours:** don't edit the roadmap or plan file, phase bundle records, the ideas file (`ideas_file`) or wayfinder map files (in this repo: `workspace/roadmap.md`, `notes/trials/*`, `notes/ideas.md`, map files). Put the status and the bundle-record line you would have written in your report; the main chat applies them at PR time. A bundle-record line is a phase's one-line-per-slice record.
+- **Shared plan files are not yours:** don't edit `docs/PLAN.md`, `docs/phases/P-NN.md` or `workspace/ideas.md`. Put the status line you would have written in your report; the main chat applies it at PR time.
 
 ## Implementer
 
@@ -23,13 +23,13 @@ Work in: worktree <path>, branch <name>. Other lanes own <files>; don't touch th
 Read first: <AGENTS.md, the spec/ticket, <=3 files>.
 
 Done means: <the Check: line>, plus <tests to run>. Paste the output of each.
-Bookkeeping: CHANGELOG.md line (and the log file if asked); commit in the project's
+Bookkeeping: the log file only if asked; commit in the project's
 `commit_format`.
 
 <paste "Rules for every brief" here>
 
-Report back (short): files changed (one line each); each check's output; the plan status
-and bundle-record line for row <id>; commit hash; anything left undone or decided
+Report back (short): files changed (one line each); each check's output; the Specs-list status
+line for the spec; commit hash; anything left undone or decided
 yourself.
 ```
 

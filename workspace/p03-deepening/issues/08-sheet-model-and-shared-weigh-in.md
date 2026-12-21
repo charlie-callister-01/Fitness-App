@@ -13,3 +13,7 @@ Spec: `workspace/p03-deepening/spec.md` (section 5, "Sheet model").
 - [ ] Home and Weight use one Weigh-in sheet; the duplicated Weigh-in save no longer exists.
 - [ ] Log weight behaves the same on both screens (existing tests pass without behaviour edits).
 - [ ] All existing page and browser tests stay green; `dotnet build` has 0 warnings.
+
+## Check
+
+As the spec's Check (`../spec.md#check`).

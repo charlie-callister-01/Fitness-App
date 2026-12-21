@@ -13,6 +13,7 @@ _Avoid_: Programme, routine, schedule
 **Phase**:
 A block of weeks inside a Track with its own focus (e.g. Foundation, Build, HYROX prep).
 _Avoid_: Block, stage, cycle
+Workflow phases (`docs/phases/P-NN.md`) are build phases of this project, not training Phases.
 
 **Phase goal**:
 An optional target on a Phase (e.g. a lift hitting a weight for reps) that shows when the user is ready to move on early.

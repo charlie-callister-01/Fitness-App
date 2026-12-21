@@ -15,3 +15,7 @@ Spec: `workspace/p03-deepening/spec.md` (section 3, "Starting a Workout").
 - [ ] The Core starter that commits no longer exists.
 - [ ] The three pages' start-flow tests are trimmed to one smoke test each that the button starts a Workout; the ticket lists what moved.
 - [ ] All remaining page and browser tests stay green; `dotnet build` has 0 warnings.
+
+## Check
+
+As the spec's Check (`../spec.md#check`).

@@ -1,7 +1,6 @@
----
-labels: ready-for-agent
-stage: Deepening (post-build architecture pass)
----
+Status: ready-for-agent
+Notes: ticket 01 resolved (PR #36).
+
 
 # Deepening
 
@@ -84,7 +83,7 @@ What the owner sees does not change, with two deliberate exceptions that close g
 
 ### Order
 
-Guarded save (1) lands first, because the Workout log module, the launcher and the sheet model build on it. Then the Workout log module (2), the start decision and launcher (3), the Plan draft (4) and the sheet model (5). 3, 4 and 5 are independent of each other once 1 is in; 2 and 3 both touch the Workout log only at its edge (opening a Workout), so they can run in either order. One implementer at a time, as the build plan requires.
+Guarded save (1) lands first, because the Workout log module, the launcher and the sheet model build on it. Then the Workout log module (2), the start decision and launcher (3), the Plan draft (4) and the sheet model (5). 3, 4 and 5 are independent of each other once 1 is in; 2 and 3 both touch the Workout log only at its edge (opening a Workout), so they can run in either order. One implementer at a time, as P-02's notes require.
 
 ### 1. Guarded save carries a result
 
@@ -151,12 +150,16 @@ Guarded save (1) lands first, because the Workout log module, the launcher and t
 - Moving the Workout log's pure view rows into Core (allowed, not required).
 - Any visible change beyond the save gaps named in Solution and the Phases tab typed-number fix.
 - New features, new screens, data-model or exchange-format changes.
-- The open owner items in the build plan (A2 assumption differences, B1 and B2 open items).
+- The open owner items in [P-02](../../docs/phases/P-02.md) and [P-01](../../docs/phases/P-01.md) (A2 assumption differences, B1 and B2 open items).
 - The Plan editor list-and-detail layout at 900 px and wider (deferred by Hardening).
 - Performance work (Hardening ticket 08) and the manual phone pass (ticket 09).
 
 ## Further Notes
 
 - The overlap between Finish and a Confirm Set save was found by reading the code (three separate guards), not by triggering it; the Workout log module's tests must prove the gap is closed.
-- After this stage merges, run `/improve-codebase-architecture` again, as the build plan asks after each group, and check that none of the modules listed as already deep in the 2 Dec review became shallow.
+- After this stage merges, run `/improve-codebase-architecture` again, as [P-02's notes](../../docs/phases/P-02.md) ask after each group, and check that none of the modules listed as already deep in the 2 Dec review became shallow.
 - Use the glossary's words in code and tests: Workout (not Session) for what was done, Session for the plan template, Weigh-in, Pain check, Custom workout, Track, main Track.
+
+## Check
+
+`dotnet build` with 0 warnings, and `dotnet test` passes. Browser tests (`dotnet test -p:RunBrowserTests=true`) run where Playwright Chromium is installed, else the PR says they were skipped.

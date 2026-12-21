@@ -10,7 +10,6 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 - platform: github
 - agents: claude                      # the agents this project expects (claude, codex, ...), comma-separated
 - workflow_version: 61d2625
-- workflow_track: beta
 - workflow_repo: C:\Users\calli\source\repos\Workflow
 
 ## Repo
@@ -31,6 +30,7 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 - phase_file: docs/phases/P-NN.md
 - spec_folder: workspace/pNN-<slug>/
 - refactor_backlog: docs/REFACTOR.md
+- explainer_dir: docs/explainers/
 
 ## Platform
 

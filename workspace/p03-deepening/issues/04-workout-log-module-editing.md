@@ -14,3 +14,7 @@ Spec: `workspace/p03-deepening/spec.md` (section 2, "One Workout log module").
 - [ ] The module's interface has no Razor component types.
 - [ ] The log actions tests are moved onto the module (not duplicated).
 - [ ] All existing Workout log page tests and browser tests stay green; `dotnet build` has 0 warnings.
+
+## Check
+
+As the spec's Check (`../spec.md#check`).

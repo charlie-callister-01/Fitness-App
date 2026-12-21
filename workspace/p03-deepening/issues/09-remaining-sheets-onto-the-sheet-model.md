@@ -12,3 +12,7 @@ Spec: `workspace/p03-deepening/spec.md` (section 5, "Sheet model").
 - [ ] The form sheet no longer takes Saving, CanWrite, read-only message, message or open as separate parameters.
 - [ ] One render test per sheet; behaviour tests that the sheet model covers are trimmed, and the ticket lists what moved.
 - [ ] All remaining page and browser tests stay green; `dotnet build` has 0 warnings.
+
+## Check
+
+As the spec's Check (`../spec.md#check`).

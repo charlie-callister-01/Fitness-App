@@ -1,9 +1,17 @@
-# Session: chore/workflow-update
+# Session note: chore/workflow-update
 
-Carried from docs/STATUS.md by migration 0004 (2026-12-21).
+## Scope and decisions
+- This branch updates Fitness-App to toolbox 80c0453: migrations 0001-0007, owned files, the phase layout (`docs/PLAN.md`, `docs/phases/P-NN.md`, specs in `workspace/pNN-<slug>/`) and the audit fixes.
 
-## Next action
-1. Owner: run the browser tests for PR #36 (`dotnet test -p:RunBrowserTests=true`, needs Playwright Chromium), then merge it with a merge commit.
-2. After merge: next Deepening tickets from a fresh branch off `main`, one implementer at a time: frontier 02, 03, 04, 06, 08 (07 also unblocked); 09 last.
-3. Owner, in parallel: Hardening tickets 08 and 09; then archive `workspace/p03-hardening-b11/` and do the end-of-build branch sweep.
+## Status and next
+- Layout moved and audit fixes applied; docs only, no product code.
+Next: open the PR for `chore/workflow-update` with `/open-pr`, then after merge start Deepening ticket 02.
 
+## Files and tree
+- `AGENTS.md`, `docs/agents/`, `docs/phases/`, `docs/README.md`, `GLOSSARY.md`, `workspace/p03-*`, `workspace/archive/`.
+
+## Checks run
+Check: docs only; `refit.sh pending` prints nothing and every relative link in the project docs resolves.
+
+## Open questions
+- none
