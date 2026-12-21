@@ -1,3 +1,7 @@
+# Fitness-App
+
+Phone-first fitness tracking app (Blazor WebAssembly PWA, .NET 10); this file is the entry point for agents.
+
 ## Project context
 
 A standalone fitness tracking app replacing the owner's Obsidian/Dataview system (goal: HYROX London Doubles, 24 Apr 2027). Not a learning project: the owner wants it built quickly and well. The owner works in C# professionally. Phone-first, single user for now, possibly released later.
