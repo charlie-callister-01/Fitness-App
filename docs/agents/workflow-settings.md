@@ -20,7 +20,8 @@ Delete a line to use the default shown in `CUSTOMISING.md`.
 - branch_prefixes: feature/, fix/, chore/, throwaway/, research/
 - commit_format: type(scope): message
 - test_command: dotnet test
-- code_pattern: ^(src|tests|tools)/|\.(csproj|props|slnx|sln)$|^\.github/
+- code_pattern: ^(src|tests|tools)/|\.(csproj|props|slnx|sln)$|^\.editorconfig$|^\.github/
+- align.keep: other:AGENTS.md, other:docs/agents/briefs.md, other:.gitattributes
 
 ## State files (presets full and fast-lane)
 
