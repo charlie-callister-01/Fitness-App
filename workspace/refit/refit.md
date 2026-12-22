@@ -19,7 +19,7 @@
 | 10 | other | settings: no format_command, commit_format without (phase N), vault off | docs/agents/workflow-settings.md | templates/docs/agents/workflow-settings.md | keep | keep | - | - |
 | 11 | other | briefs.md adapted to the phase layout (no CHANGELOG line, Specs-list wording, own plan paths) | docs/agents/briefs.md | templates/docs/agents/briefs.md | keep | keep | align.keep: other:docs/agents/briefs.md | - |
 | 12 | other | .gitattributes: *.sh eol=lf, no CHANGELOG union line | .gitattributes | templates/.gitattributes | keep | keep | align.keep: other:.gitattributes | - |
-| 13 | settings | code_pattern misses `^\.editorconfig$`: warnings are errors here, so an .editorconfig edit can break the build but does not count as code | docs/agents/workflow-settings.md | templates/docs/agents/workflow-settings.md | merge | merge | - | - |
+| 13 | settings | code_pattern misses `^\.editorconfig$`: warnings are errors here, so an .editorconfig edit can break the build but does not count as code | docs/agents/workflow-settings.md | templates/docs/agents/workflow-settings.md | merge | merge | - | f05569c |
 | 14 | settings | private_terms_check on, with a private_terms_file (toolbox default: off); deliberate, the repo is public | docs/agents/workflow-settings.md | templates/.githooks/defaults.md | keep | keep | private_terms_check: on | - |
 
 Backfill run of /align-audit (P4-c ticket 05, Workflow). Kept rows with `-` setting return at the next audit on purpose.
